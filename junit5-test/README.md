@@ -82,6 +82,23 @@ La dependencia `junit-jupiter` es un "paquete todo en uno" que agrupa tres compo
 El `scope` definido como `test` indica que estas dependencias se usan exclusivamente en el entorno de pruebas, y no se
 incluyen en el empaquetado final de la aplicación. Esto es común en bibliotecas como `JUnit`, `Mockito` o `AssertJ`.
 
+> 📝 **Nota: el scope por defecto**
+>
+> Si una dependencia no define la etiqueta `<scope>`, `Maven` le asigna el scope `compile`. En nuestro `pom.xml`,
+> `slf4j-api` no declara ningún scope, por lo que es `compile`. En cambio, `logback-classic` lo declara con
+> `<scope>compile</scope>` de manera explícita. Ambas quedan con el mismo scope, así que escribirlo en
+> `logback-classic` es opcional.
+>
+> El scope `compile` indica que la dependencia está disponible en el *classpath* de *compilación, pruebas y
+> ejecución*. Además, se propaga de forma transitiva a los proyectos que dependan del nuestro.
+>
+> Su inclusión en el empaquetado final depende de cómo se construya el artefacto: un `WAR` la incluye en
+> `WEB-INF/lib`, mientras que un `JAR` estándar no la incorpora. Para incluirla en un `JAR` se necesita un plugin:
+> normalmente `spring-boot-maven-plugin` en proyectos `Spring Boot` y `maven-shade-plugin` en los demás.
+>
+> Ten presente que el scope no determina por sí solo qué contiene el `JAR`: si la dependencia no está dentro, debe
+> añadirse al *classpath* al ejecutar la aplicación.
+
 ### 📘 Sobre la dependencia `assertj-core` (opcional, pero recomendable)
 
 `AssertJ` es una librería que extiende las capacidades de `JUnit` y ofrece un estilo moderno para escribir aserciones
@@ -520,8 +537,8 @@ Sobre: `assertEquals(1, account.getBalance().compareTo(BigDecimal.ZERO))`
 
 ### ✨ Diferencias con AssertJ
 
-- `isEqualByComparingTo("2000")` → compara directamente valores de tipo `BigDecimal` de manera precisa
-  (mejor que convertir a double).
+- `isEqualByComparingTo("2000")` → compara directamente valores de tipo `BigDecimal` de manera precisa (mejor que
+  convertir a double).
 - `isGreaterThan(0)` → mucho más expresivo que `assertEquals(1, compareTo(...))`.
 - El código resulta más legible y cercano al lenguaje natural.
 
@@ -741,8 +758,8 @@ public class InsufficientMoneyException extends RuntimeException {
 }
 ````
 
-Al extender de `RuntimeException`, no será obligatorio declararla en la firma del método
-(`checked` vs `unchecked exception`).
+Al extender de `RuntimeException`, no será obligatorio declararla en la firma del método (`checked` vs
+`unchecked exception`).
 
 ### 🧪 TDD → Primero escribimos la prueba
 
